@@ -1,0 +1,21 @@
+[project]
+name = "devicematch"
+version = "0.1.0"
+description = "Matches short, messy device descriptions to the official device identifier, with a confidence."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+devicematch = "devicematch.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/devicematch"]

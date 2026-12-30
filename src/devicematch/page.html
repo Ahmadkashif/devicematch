@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>devicematch</title><style>
+:root{--ink:#10233f;--soft:#52627a;--line:#ccd6e4;--mark:#b9e6f7;--blue:#0b5cad;--good:#14663c;--ask:#8a4b00;--page:#eef3f9}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Noto Sans","Segoe UI",Arial,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:32px 16px 56px}h1{font-size:clamp(27px,4.2vw,42px);line-height:1.12;margin:0 0 10px;max-width:18em;letter-spacing:-.02em}h2{font-size:21px;margin:42px 0 8px}
+p{margin:0 0 10px;max-width:44em}.soft,footer{color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}button{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:3px;padding:8px 13px;cursor:pointer;min-height:44px}button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input{width:20px;height:20px;accent-color:var(--blue)}
+#line{font:18px/1.6 "DejaVu Sans Mono",Consolas,monospace;background:#fff;border-left:6px solid var(--blue);padding:16px 18px;margin:6px 0 18px;overflow-wrap:anywhere}
+mark{background:var(--mark);color:inherit;padding:1px 2px}
+#say{font-size:21px;line-height:1.35;margin-bottom:12px}#say b.match{color:var(--good)}#say b.check{color:var(--ask)}
+.c{background:#fff;border:1px solid var(--line);padding:12px 16px;margin-bottom:8px;display:grid;grid-template-columns:200px minmax(0,1fr) 150px;gap:4px 20px;align-items:baseline}.c.first{border:2px solid var(--ink)}
+.c code{font:15px "DejaVu Sans Mono",Consolas,monospace;overflow-wrap:anywhere}.c div{overflow-wrap:anywhere}.c small{display:block;color:var(--soft);font-size:14px}.c em{font-style:normal;font-weight:700;color:var(--good);font-size:14px;text-align:right}
+table{border-collapse:collapse;width:100%;max-width:780px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 12px;border-bottom:1px solid var(--line);font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{color:var(--soft);font-size:14px;vertical-align:bottom}tbody tr.us td{font-weight:700}
+footer{margin-top:36px;font-size:14px}
+@media(max-width:680px){.c{grid-template-columns:minmax(0,1fr)}.c em{text-align:left}#line{font-size:16px;padding:12px 14px}}
+</style></head><body><main>
+<h1>Which exact device does this line mean?</h1>
+<p id="intro"></p>
+<div class="row" id="pick"></div>
+<label><input type="checkbox" id="num" checked> The line has its catalogue number</label>
+<div id="line"></div><p id="say" aria-live="polite"></p><div id="cands"></div><p class="soft" id="note"></p>
+<h2>How often it is right</h2><p id="how"></p>
+<table><thead><tr><th>Method</th><th>Exact device first</th><th>Same product first</th><th>In the first five</th></tr></thead><tbody id="score"></tbody></table>
+<h2>Can you trust the confidence?</h2><p id="trust"></p>
+<table><thead><tr><th>Confidence given</th><th>Lines</th><th>Average confidence</th><th>Really right</th></tr></thead><tbody id="conf"></tbody></table>
+<footer><p>The lines are device names from public FDA reports, made longer with the report's own number and maker. A report does not mean that the device caused harm. Never pick a device for a patient from this page.</p>
+<p>Simple rules and seven fitted weights. No language model is used. This product uses publicly available data from the National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product.</p></footer>
+</main><script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),S=D.study,W=S["with a number"],O=S["words only"];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const key=t=>t.normalize("NFKD").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^0+/,"");
+const split=t=>t.split(/([\s,;:()\/|]+)/);
+let at=0;
+function paint(t,other){const have=new Set(other.map(key).filter(k=>k.length>1));return split(t).map((p,i)=>i%2==0&&have.has(key(p))?`<mark>${esc(p)}</mark>`:esc(p)).join("")}
+function show(){
+  const x=D.lines[at],a=x.asks[$("num").checked?0:1],b=a.best[0];
+  [...$("pick").children].forEach((e,i)=>e.setAttribute("aria-pressed",i==at));
+  const all=c=>[...split(c.brand+" "+c.about),c.model,c.catalog];
+  $("line").innerHTML=paint(a.line,all(b));
+  $("say").innerHTML=a.verdict=="match"?`<b class="match">Match.</b> Confidence ${a.sure}%.`:`<b class="check">Check this one.</b> Confidence only ${a.sure}%, so a person should choose.`;
+  const mine=split(a.line);
+  $("cands").innerHTML=a.best.slice(0,a.verdict=="match"?2:4).map((c,i)=>`<div class="c${i?"":" first"}"><code>${esc(c.di)}</code><div>${paint(c.brand,mine)} <b>${paint(c.catalog||c.model,mine)}</b><small>${paint(c.about,mine)||"No description in the list"}</small></div><em>${c.di==x.right?"In the FDA report":""}</em></div>`).join("");
+  const place=a.best.findIndex(c=>c.di==x.right),l=x.listed;
+  $("note").textContent=place==0?"The first answer is the device that the report names.":`This counts as wrong: the report gives ${l.di}, listed as ${l.brand} ${l.catalog||l.model}. `+(place>0?`That is number ${place+1} here.`:"That one is not in the first five.")+(key(a.line).includes(key(l.catalog||l.model))||!$("num").checked?"":" The report's number and its identifier do not agree, so the report itself may be the mistake.");
+}
+D.lines.forEach((x,i)=>{const e=document.createElement("button");e.textContent=x.name;e.onclick=()=>{at=i;show()};$("pick").append(e)});
+$("num").onchange=show;
+$("intro").textContent=`Orders and reports name the same device in many ways. devicematch looks through ${S.devices_in_the_list.toLocaleString("en-US")} listed devices and gives the official identifier, with a confidence. Pick a real line. Shared words are marked.`;
+$("how").textContent=`Tested on ${W.devicematch.lines.toLocaleString("en-US")} reports from October and November 2026, one for each device. None of these devices was used to set it up. Only listed devices count: ${Math.round(100*S.counts.identifiers_not_in_the_list/(S.counts.identifiers_not_in_the_list+S.counts.identifiers_in_the_list))}% of the identifiers in the 2026 reports are not in the list as device identifiers, so no method could find them.`;
+const f=v=>v+"%",r=(n,m,us)=>`<tr${us?' class="us"':""}><td>${n}</td><td>${f(m.right_pct)}</td><td>${f(m.right_product_pct)}</td><td>${f(m.in_first_five_pct)}</td></tr>`;
+$("score").innerHTML=r("devicematch",W.devicematch,1)+r("Look up the catalogue number",W["catalogue number lookup"])+r("Count shared words",W["shared words only"])+r("devicematch, line without a number",O.devicematch,1)+r("Count shared words, line without a number",O["shared words only"]);
+const c=W.devicematch.by_confidence;
+$("trust").textContent=`It said "match" for ${c[0].lines.toLocaleString("en-US")} of ${W.devicematch.lines.toLocaleString("en-US")} lines, and was right in ${c[0].right_pct}% of them. The rest go to a person. Without a number it never says "match".`;
+$("conf").innerHTML=c.map(g=>`<tr><td>${g.confidence}</td><td>${g.lines.toLocaleString("en-US")}</td><td>${f(g.said_pct)}</td><td>${f(g.right_pct)}</td></tr>`).join("");
+show();
+</script></body></html>
