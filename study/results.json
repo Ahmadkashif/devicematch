@@ -1,0 +1,87 @@
+{
+ "counts": {
+  "devices_to_tune": 4196,
+  "devices_to_test": 8073,
+  "identifiers_not_in_the_list": 6040,
+  "identifiers_in_the_list": 17609
+ },
+ "devices_in_the_list": 5295312,
+ "with a number": {
+  "devicematch": {
+   "lines": 2000,
+   "right_pct": 86.5,
+   "right_product_pct": 91.3,
+   "in_first_five_pct": 94.2,
+   "in_candidates_pct": 98.1,
+   "by_confidence": [
+    {
+     "confidence": "90% or more",
+     "lines": 1232,
+     "said_pct": 98.9,
+     "right_pct": 98.6
+    },
+    {
+     "confidence": "70 to 90%",
+     "lines": 527,
+     "said_pct": 85.1,
+     "right_pct": 82.5
+    },
+    {
+     "confidence": "0 to 40%",
+     "lines": 241,
+     "said_pct": 34.6,
+     "right_pct": 33.2
+    }
+   ]
+  },
+  "shared words only": {
+   "lines": 2000,
+   "right_pct": 16.4,
+   "right_product_pct": 17.9,
+   "in_first_five_pct": 34.2
+  },
+  "catalogue number lookup": {
+   "lines": 2000,
+   "right_pct": 74.3,
+   "in_first_five_pct": 89.5,
+   "one_hit_pct": 68.7,
+   "nothing_found_pct": 4.4,
+   "right_product_pct": 78.3
+  }
+ },
+ "words only": {
+  "devicematch": {
+   "lines": 2000,
+   "right_pct": 23.2,
+   "right_product_pct": 24.6,
+   "in_first_five_pct": 37.9,
+   "in_candidates_pct": 69.0,
+   "by_confidence": [
+    {
+     "confidence": "70 to 90%",
+     "lines": 291,
+     "said_pct": 82.7,
+     "right_pct": 81.8
+    },
+    {
+     "confidence": "40 to 70%",
+     "lines": 229,
+     "said_pct": 57.5,
+     "right_pct": 48.0
+    },
+    {
+     "confidence": "0 to 40%",
+     "lines": 1480,
+     "said_pct": 8.5,
+     "right_pct": 7.8
+    }
+   ]
+  },
+  "shared words only": {
+   "lines": 2000,
+   "right_pct": 10.8,
+   "right_product_pct": 11.8,
+   "in_first_five_pct": 27.1
+  }
+ }
+}
